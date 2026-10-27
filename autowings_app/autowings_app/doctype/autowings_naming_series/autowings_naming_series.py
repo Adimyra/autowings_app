@@ -76,7 +76,10 @@
 #                 row.misc_account = "Disabled"
 
 import frappe
+from frappe import _
 from frappe.model.document import Document
+
+from autowings_app.naming import add_series_to_doctypes, validate_config
 
 class AutowingsNamingSeries(Document):
     def before_insert(self):
@@ -86,6 +89,8 @@ class AutowingsNamingSeries(Document):
                 row.enable = 1
 
     def validate(self):
+        validate_config(self)
+
         # Check for duplicate sales_naming_series in the child table
         naming_series_list = [row.sales_naming_series for row in self.autowings_naming_series_configuration]
         duplicates = [series for series in naming_series_list if naming_series_list.count(series) > 1]
@@ -106,6 +111,10 @@ class AutowingsNamingSeries(Document):
                     frappe.get_doc("Sub Sale Type", {"sub_sale_type": row.sub_sales_type})
                 except frappe.DoesNotExistError:
                     frappe.throw(f"Sub Sale Type '{row.sub_sales_type}' does not exist.")
+
+    def on_update(self):
+        # series of this company become selectable in Sales Invoice / Delivery Note / AW Job Card
+        add_series_to_doctypes(self)
 
     def before_save(self):
         # Collect enable status for Sale Type and Sub Sale Type

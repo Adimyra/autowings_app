@@ -149,6 +149,7 @@ function enforce_delivery_note_type_selection(frm) {
 
     frappe.call({
         method: "autowings_app.api.get_enabled_delivery_note_types",
+        args: { company: frm.doc.company },
         callback: function(r) {
             if (r.message && r.message.length > 0) {
                 const deliveryNoteTypes = r.message;
@@ -213,6 +214,7 @@ function enforce_delivery_note_type_selection(frm) {
 function set_naming_series_and_warehouse(frm) {
     frappe.call({
         method: "autowings_app.api.get_enabled_delivery_note_types",
+        args: { company: frm.doc.company },
         callback: function(r) {
             if (r.message && r.message.length > 0) {
                 const deliveryNoteTypes = r.message;
@@ -308,6 +310,7 @@ function toggle_delivery_note_fields(frm) {
 function show_return_delivery_note_modal(frm) {
     frappe.call({
         method: "autowings_app.api.get_enabled_delivery_note_types",
+        args: { company: frm.doc.company },
         callback: function(r) {
             if (r.message && r.message.length > 0) {
                 const deliveryNoteTypes = r.message;

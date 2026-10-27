@@ -85,6 +85,7 @@ doc_events = {
         
     },
     "Delivery Note": {
+        "before_insert": "autowings_app.naming.validate_series_company",
         "before_save": "autowings_app.custom_scripts.delivery_note.before_save",
         "before_submit": "autowings_app.custom_scripts.delivery_note.before_submit",
         "on_submit": "autowings_app.custom_scripts.delivery_note.on_submit",
@@ -103,6 +104,7 @@ doc_events = {
         # "on_submit": "autowings_app.custom_scripts.sales_invoice.on_submit_sales_invoice",
         # "on_submit": "autowings_app.custom_scripts.sales_invoice_service_schedule.on_submit_sales_invoice_create_schedule",
         "before_save": "autowings_app.custom_scripts.sales_invoice_taxes_include_or_not.before_save_sales_invoice",
+        "before_insert": "autowings_app.naming.validate_series_company",
 
 
         #  above both submits are same, in once
@@ -162,6 +164,7 @@ doc_events = {
         "on_submit": "autowings_app.custom_scripts.payment_entry.update_vehicle_misc_sales"
     },
     "AW Job Card": {
+        "before_insert": "autowings_app.naming.validate_series_company",
         "after_save": "autowings_app.custom_scripts.service_feedback_creation.create_service_feedback_on_job_card_close"
     }
     # "RTO Registration": {

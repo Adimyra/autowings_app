@@ -132,7 +132,7 @@
 //             if (sales_types.length === 0) {
 //                 frappe.msgprint({
 //                     title: __("Configuration Error"),
-//                     message: __("No enabled Sales Types found. Please configure in Autowings Naming Series."),
+//                     message: __("No enabled Sales Types found for {0}. Please configure in Autowings Naming Series.", [frm.doc.company]),
 //                     indicator: "red"
 //                 });
 //                 window.saleTypeDialogActive = false;
@@ -456,6 +456,7 @@ function enforce_sale_type_selection(frm) {
     // Fetch enabled sales types
     frappe.call({
         method: "autowings_app.api.get_enabled_sales_types",
+        args: { company: frm.doc.company },
         callback: function(response) {
             let sales_types = response.message || [];
 
@@ -463,7 +464,7 @@ function enforce_sale_type_selection(frm) {
             if (sales_types.length === 0) {
                 frappe.msgprint({
                     title: __("Configuration Error"),
-                    message: __("No enabled Sales Types found. Please configure in Autowings Naming Series."),
+                    message: __("No enabled Sales Types found for {0}. Please configure in Autowings Naming Series.", [frm.doc.company]),
                     indicator: "red"
                 });
                 window.saleTypeDialogActive = false;
@@ -553,7 +554,7 @@ function show_sub_sales_type_modal(frm) {
     // Fetch Sub Sales Types for the current custom_sale_type
     frappe.call({
         method: "autowings_app.api.get_sub_sales_types",
-        args: { sales_type: frm.doc.custom_sale_type },
+        args: { sales_type: frm.doc.custom_sale_type, company: frm.doc.company },
         callback: function(response) {
             let sub_sales_types = response.message || [];
 
@@ -2022,3 +2023,27 @@ function add_labour_charges(frm, job_card, company_abbr, added_items) {
 
 
 
+
+
+// company-wise naming series: a new invoice switched to another company takes that company's series
+frappe.ui.form.on("Sales Invoice", {
+    company: function(frm) {
+        if (!frm.is_new() || !frm.doc.custom_sale_type || !frm.doc.company) return;
+        frappe.call({
+            method: "autowings_app.api.get_sub_sales_types",
+            args: { sales_type: frm.doc.custom_sale_type, company: frm.doc.company },
+            callback: function(r) {
+                const match = (r.message || []).find((d) => d.sub_sales_type === frm.doc.custom_sub_sales_type);
+                if (match) {
+                    frm.set_value("naming_series", match.sales_naming_series);
+                } else {
+                    frm.set_df_property("custom_sale_type", "read_only", 0);
+                    frm.set_value("custom_sub_sales_type", "");
+                    frm.set_value("naming_series", "");
+                    frm.set_value("custom_sale_type", "");
+                    handle_modal_logic(frm);
+                }
+            }
+        });
+    }
+});

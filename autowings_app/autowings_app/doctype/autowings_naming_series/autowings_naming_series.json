@@ -1,11 +1,13 @@
 {
  "actions": [],
  "allow_rename": 1,
+ "autoname": "field:company",
  "creation": "2025-04-15 17:07:10.479224",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
   "sales_invoice_naming_series_tab",
+  "company",
   "autowings_naming_series_configuration",
   "job_card_naming_series_tab",
   "delivery_note",
@@ -43,6 +45,18 @@
    "label": "Sales invoice Naming Series"
   },
   {
+   "description": "Each company has its own Sale Types, naming series, Delivery Note and Job Card types. For a new company use Copy from Company to start from an existing setup with fresh prefixes.",
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "set_only_once": 1,
+   "unique": 1
+  },
+  {
    "fieldname": "feedback_tab",
    "fieldtype": "Tab Break",
    "label": "Feedback"
@@ -55,12 +69,13 @@
   }
  ],
  "index_web_pages_for_search": 1,
- "issingle": 1,
+ "issingle": 0,
  "links": [],
- "modified": "2025-08-23 13:55:44.723066",
+ "modified": "2026-10-27 19:55:23.019478",
  "modified_by": "Administrator",
  "module": "Autowings App",
  "name": "Autowings Naming Series",
+ "naming_rule": "By fieldname",
  "owner": "Administrator",
  "permissions": [
   {
@@ -75,7 +90,9 @@
   }
  ],
  "row_format": "Dynamic",
- "sort_field": "modified",
- "sort_order": "DESC",
- "states": []
+ "show_title_field_in_link": 0,
+ "sort_field": "creation",
+ "sort_order": "ASC",
+ "states": [],
+ "title_field": "company"
 }

@@ -476,6 +476,7 @@ function enforce_job_card_type_selection(frm) {
     // Fetch enabled job card types from Autowings Naming Series
     frappe.call({
         method: "autowings_app.api.get_enabled_job_card_types",
+        args: { company: frm.doc.company },
         callback: function(r) {
             if (r.message && r.message.length > 0) {
                 // Use the enabled job card types

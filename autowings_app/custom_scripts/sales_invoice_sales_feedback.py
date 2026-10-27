@@ -6,8 +6,12 @@ def sales_invoice_after_submit(doc, method):
     if not doc.get("custom_sale_type"):
         return
 
-    # Fetch the singleton Autowings Naming Series document
-    naming_series = frappe.get_single("Autowings Naming Series")
+    # Fetch this company's Autowings Naming Series document
+    from autowings_app.naming import get_config
+
+    naming_series = get_config(doc.get("company"))
+    if not naming_series:
+        return
 
     # Search for a matching feedback configuration based on sales type
     matching_feedback = next(

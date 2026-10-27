@@ -151,8 +151,10 @@ def before_save_sales_invoice(doc, method):
             title=_("Missing Sub Sales Type")
         )
 
-    # Fetch Autowings Naming Series configuration
-    naming_series_doc = frappe.get_single("Autowings Naming Series")
+    # Fetch this company's Autowings Naming Series configuration
+    from autowings_app.naming import get_config_or_throw
+
+    naming_series_doc = get_config_or_throw(doc.company)
     matching_config = None
     for config in naming_series_doc.autowings_naming_series_configuration:
         if config.sub_sales_type == doc.custom_sub_sales_type and config.enable:

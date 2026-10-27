@@ -1,3 +1,4 @@
+from autowings_app.naming import get_config as get_naming_config
 import frappe
 
 @frappe.whitelist()
@@ -131,15 +132,13 @@ def get_sales_invoice_series():
 #     return entries
 
 @frappe.whitelist()
-def get_sub_sales_types(sales_type):
+def get_sub_sales_types(sales_type, company=None):
     if not sales_type:
         return []
-    
-    try:
-        # Fetch the Autowings Naming Series single doctype record
-        naming_series_doc = frappe.get_single("Autowings Naming Series")
-    except frappe.DoesNotExistError:
-        frappe.log_error("Autowings Naming Series single doctype record not found.", "get_sub_sales_types")
+
+    # the company's own naming setup (one Autowings Naming Series record per company)
+    naming_series_doc = get_naming_config(company)
+    if not naming_series_doc:
         return []
     
     # Fetch child table entries where sales_type matches and enable is checked
@@ -158,12 +157,10 @@ def get_sub_sales_types(sales_type):
     
     return entries
 @frappe.whitelist()
-def get_enabled_sales_types():
-    try:
-        # Fetch the Autowings Naming Series single doctype record
-        naming_series_doc = frappe.get_single("Autowings Naming Series")
-    except frappe.DoesNotExistError:
-        frappe.log_error("Autowings Naming Series single doctype record not found.", "get_enabled_sales_types")
+def get_enabled_sales_types(company=None):
+    # the company's own naming setup (one Autowings Naming Series record per company)
+    naming_series_doc = get_naming_config(company)
+    if not naming_series_doc:
         return []
 
     # Fetch distinct sales types where enable is checked
@@ -247,9 +244,11 @@ def get_vehicle_misc_sales(journal_entries):
 import frappe
 
 @frappe.whitelist()
-def get_enabled_delivery_note_types():
-    # Fetch the Autowings Naming Series document
-    doc = frappe.get_doc("Autowings Naming Series", "Autowings Naming Series")
+def get_enabled_delivery_note_types(company=None):
+    # the company's own naming setup
+    doc = get_naming_config(company)
+    if not doc:
+        return []
     enabled_types = []
     for entry in doc.delivery_note:
         if entry.enable:  # Only include enabled entries
@@ -337,10 +336,12 @@ def get_job_card_series():
 import frappe
 
 @frappe.whitelist()
-def get_enabled_job_card_types():
+def get_enabled_job_card_types(company=None):
     try:
-        # Fetch the Autowings Naming Series document
-        doc = frappe.get_doc("Autowings Naming Series", "Autowings Naming Series")
+        # the company's own naming setup
+        doc = get_naming_config(company)
+        if not doc:
+            return []
         enabled_types = []
         for entry in doc.job_card:
             if entry.enable:  # Only include enabled entries

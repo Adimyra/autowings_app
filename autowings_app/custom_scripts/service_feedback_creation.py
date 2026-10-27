@@ -16,8 +16,12 @@ def create_service_feedback_on_job_card_close(doc, method=None):
     if doc.get("status") != "Close":
         return
 
-    # Fetch the singleton Autowings Naming Series document
-    naming_series = frappe.get_single("Autowings Naming Series")
+    # Fetch this company's Autowings Naming Series document
+    from autowings_app.naming import get_config
+
+    naming_series = get_config(doc.get("company"))
+    if not naming_series:
+        return
 
     # Search for a matching feedback configuration based on sales_type (assuming "Service" for job cards)
     matching_feedback = next(

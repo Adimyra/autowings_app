@@ -128,3 +128,74 @@ frappe.ui.form.on('Autowings Naming Series', {
         });
     }
 });
+
+// company-wise setup: start a company from another company's rows, with its own fresh prefixes
+const AW_SERIES_TABLES = {
+    autowings_naming_series_configuration: "sales_naming_series",
+    delivery_note: "delivery_note_naming_series",
+    job_card: "job_card_naming_series",
+};
+
+frappe.ui.form.on('Autowings Naming Series', {
+    refresh: function(frm) {
+        frm.set_query("warehouse", "delivery_note", () => ({
+            filters: { company: frm.doc.company, is_group: 0 },
+        }));
+        if (!frm.doc.company) return;
+
+        frm.add_custom_button(__('Copy from Company'), () => aw_copy_from_company(frm));
+
+        if (frm.is_new() && !(frm.doc.autowings_naming_series_configuration || []).length) {
+            frm.dashboard.set_headline(
+                __("New company setup: click <b>Copy from Company</b> to bring in an existing company's types with fresh prefixes for {0}.", [frm.doc.company.bold()])
+            );
+        }
+    },
+    company: function(frm) {
+        frm.refresh();
+    },
+});
+
+function aw_copy_from_company(frm) {
+    const d = new frappe.ui.Dialog({
+        title: __('Copy from Company'),
+        fields: [
+            {
+                fieldname: 'source', fieldtype: 'Link', options: 'Autowings Naming Series', label: __('Copy setup of'), reqd: 1,
+                get_query: () => ({ filters: { company: ['!=', frm.doc.company] } }),
+            },
+            {
+                fieldtype: 'HTML',
+                options: `<p class="text-muted small">${__("All rows are copied with {0}'s abbreviation added to each prefix (e.g. <code>.FY./VS/.####.</code> becomes <code>.FY.ABBR/VS/.####.</code>), so numbering starts again from 0001. Delivery Note warehouses are cleared: pick {0}'s own. Existing rows in this form are replaced.", [frappe.utils.escape_html(frm.doc.company)])}</p>`,
+            },
+        ],
+        primary_action_label: __('Copy'),
+        primary_action: ({ source }) => {
+            frappe.call({
+                method: 'autowings_app.naming.copy_from_company',
+                args: { source_company: source, target_company: frm.doc.company },
+                freeze: true,
+                callback: (r) => {
+                    if (!r.message) return;
+                    Object.entries(r.message).forEach(([table, rows]) => {
+                        frm.clear_table(table);
+                        rows.forEach((row) => frm.add_child(table, row));
+                        const field = AW_SERIES_TABLES[table];
+                        const grid_field = field && frm.fields_dict[table].grid.fields_map[field];
+                        if (grid_field) {
+                            // new prefixes become selectable now; saving adds them to the doctype's naming series list
+                            const options = (grid_field.options || '').split('\n').filter(Boolean);
+                            rows.forEach((row) => row[field] && !options.includes(row[field]) && options.push(row[field]));
+                            grid_field.options = options.join('\n');
+                        }
+                        frm.refresh_field(table);
+                    });
+                    frm.dirty();
+                    d.hide();
+                    frappe.show_alert({ message: __('Copied. Check the prefixes and Delivery Note warehouses, then Save.'), indicator: 'green' }, 7);
+                },
+            });
+        },
+    });
+    d.show();
+}
