@@ -17,6 +17,8 @@ app_include_js = [
     "/assets/autowings_app/js/delivery_note.js"
     # add jounral entry js file
     "/assets/autowings_app/js/journal_entry.js",
+    # Sub Status bar on every form that is switched on in Sub Status Settings
+    "/assets/autowings_app/js/sub_status.js",
 
 
     # "/assets/autowings_app/js/firebase_auth.js"
@@ -166,6 +168,17 @@ doc_events = {
     "AW Job Card": {
         "before_insert": "autowings_app.naming.validate_series_company",
         "after_save": "autowings_app.custom_scripts.service_feedback_creation.create_service_feedback_on_job_card_close"
+    },
+    # Sub Status: works on every document type switched on in Sub Status Settings,
+    # and returns at once for all the others
+    "*": {
+        "validate": "autowings_app.sub_status.engine.before_save",
+        "before_update_after_submit": "autowings_app.sub_status.engine.before_save",
+        "on_update": "autowings_app.sub_status.engine.after_save",
+        "on_update_after_submit": "autowings_app.sub_status.engine.after_save",
+        "on_cancel": "autowings_app.sub_status.engine.after_save",
+        "on_change": "autowings_app.sub_status.engine.enforce_status_match",
+        "on_trash": "autowings_app.sub_status.engine.on_trash"
     }
     # "RTO Registration": {
     #     "on_update": "autowings_app.custom_scripts.api.on_update"
@@ -176,6 +189,12 @@ doc_events = {
 
 
 }
+
+# Sub Status module
+after_migrate = ["autowings_app.sub_status.engine.after_migrate"]
+extend_bootinfo = ["autowings_app.sub_status.engine.extend_bootinfo"]
+# Sub Status history rows must never block deleting a document
+ignore_links_on_delete = ["Sub Status Log"]
 
 web_routes = [
     {"from_route": "/landing_page", "to_route": "landing_page"}

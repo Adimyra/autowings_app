@@ -1,0 +1,84 @@
+{
+ "actions": [],
+ "creation": "2026-12-25 15:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "help_html",
+  "doctypes",
+  "fetch_statuses",
+  "options_section",
+  "options",
+  "defaults_added"
+ ],
+ "fields": [
+  {
+   "fieldname": "help_html",
+   "fieldtype": "HTML",
+   "label": "Help",
+   "options": "<p class=\"text-muted\">1. In <b>Documents</b>, pick a document type (Job Card, Sales Invoice, Sales Order, ...). Its Status field, finished Statuses and dashboard columns are filled in by themselves; change them if needed.<br>2. Press <b>Fetch Statuses</b>: the Statuses of every document above are read and a starting set of Sub Statuses is added below. Rename, add or remove rows as you like; untick <b>Active</b> to hide a name from new selection (documents that already use it keep showing it).<br>3. <b>Save</b>. The Sub Status fields are added to those documents automatically. Unticking <b>Enabled</b> switches the feature off for a document; its fields and history are kept.</p>"
+  },
+  {
+   "fieldname": "doctypes",
+   "fieldtype": "Table",
+   "label": "Documents",
+   "options": "Sub Status Doctype"
+  },
+  {
+   "fieldname": "fetch_statuses",
+   "fieldtype": "Button",
+   "label": "Fetch Statuses",
+   "description": "Reads the Statuses of the documents above and adds a starting set of Sub Statuses below. Rows that are already there are kept."
+  },
+  {
+   "fieldname": "options_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "options",
+   "fieldtype": "Table",
+   "label": "Sub Statuses",
+   "options": "Sub Status Option"
+  },
+  {
+   "fieldname": "defaults_added",
+   "fieldtype": "Check",
+   "label": "Defaults Added",
+   "hidden": 1,
+   "read_only": 1,
+   "default": "0"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-25 17:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Sub Status",
+ "name": "Sub Status Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Sales Manager",
+   "write": 1,
+   "create": 1
+  },
+  {
+   "read": 1,
+   "role": "Sales User"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "issingle": 1
+}
