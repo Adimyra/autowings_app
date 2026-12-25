@@ -54,7 +54,7 @@ class AWJobCard(Document):
 
         # Save the Serial No document
         try:
-            serial_no.save()
+            serial_no.save(ignore_permissions=True)
             frappe.db.commit()
             frappe.log_error("Updated Serial No {} with Job Card {}".format(serial_no_name, self.name))
         except Exception as e:
